@@ -78,6 +78,20 @@ final class AdapterTest extends ServerTestCase{
 		self::assertSame("uk_UA", $player->getLocale());
 	}
 
+	public function testPluginCanRefuseAJoin() : void{
+		self::assertStringContainsString("Blocked address", $this->expectJoinRefused(ip: "203.0.113.66"));
+	}
+
+	public function testNameBanRefusesAJoin() : void{
+		$bans = $this->plugin()->getServer()->getNameBans();
+		$bans->addBan("Banned", "Fixture ban");
+		try{
+			self::assertStringContainsString("Fixture ban", $this->expectJoinRefused("Banned"));
+		}finally{
+			$bans->remove("Banned");
+		}
+	}
+
 	public function testPlayerCanQuitAndReturn() : void{
 		$player = $this->join("Returner");
 		$player->quit();

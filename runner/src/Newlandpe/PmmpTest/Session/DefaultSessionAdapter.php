@@ -7,6 +7,7 @@ namespace Newlandpe\PmmpTest\Session;
 use Newlandpe\PmmpTest\Player\TestPlayer;
 use pocketmine\entity\Skin;
 use pocketmine\event\player\PlayerPreLoginEvent;
+use pocketmine\lang\KnownTranslationFactory;
 use pocketmine\network\mcpe\compression\ZlibCompressor;
 use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\NetworkSession;
@@ -60,9 +61,10 @@ final class DefaultSessionAdapter implements SessionAdapter{
 		$manager->markLoginReceived($session);
 
 		$event = new PlayerPreLoginEvent($info, $session->getIp(), $session->getPort(), false);
+		$this->applyServerRestrictions($event, $name, $ip);
 		$event->call();
 		if(!$event->isAllowed()){
-			$session->disconnect("Rejected in PlayerPreLoginEvent");
+			$session->disconnect($event->getFinalDisconnectReason(), $event->getFinalDisconnectScreenMessage());
 			return $session;
 		}
 
@@ -72,6 +74,26 @@ final class DefaultSessionAdapter implements SessionAdapter{
 		$this->invoke($session, "createPlayer");
 
 		return $session;
+	}
+
+	/** The checks the login handler of the core makes before firing the event. */
+	private function applyServerRestrictions(PlayerPreLoginEvent $event, string $name, string $ip) : void{
+		if($this->server->getNetwork()->getValidConnectionCount() > $this->server->getMaxPlayers()){
+			$event->setKickFlag(PlayerPreLoginEvent::KICK_FLAG_SERVER_FULL, KnownTranslationFactory::disconnectionScreen_serverFull());
+		}
+		if(!$this->server->isWhitelisted($name)){
+			$event->setKickFlag(PlayerPreLoginEvent::KICK_FLAG_SERVER_WHITELISTED, KnownTranslationFactory::pocketmine_disconnect_whitelisted());
+		}
+
+		$banMessage = null;
+		if(($ban = $this->server->getNameBans()->getEntry($name)) !== null){
+			$banMessage = $ban->getReason() === "" ? KnownTranslationFactory::pocketmine_disconnect_ban_noReason() : KnownTranslationFactory::pocketmine_disconnect_ban($ban->getReason());
+		}elseif(($ban = $this->server->getIPBans()->getEntry($ip)) !== null){
+			$banMessage = KnownTranslationFactory::pocketmine_disconnect_ban($ban->getReason() !== "" ? $ban->getReason() : KnownTranslationFactory::pocketmine_disconnect_ban_ip());
+		}
+		if($banMessage !== null){
+			$event->setKickFlag(PlayerPreLoginEvent::KICK_FLAG_BANNED, $banMessage);
+		}
 	}
 
 	public function advance(NetworkSession $session) : ?TestPlayer{

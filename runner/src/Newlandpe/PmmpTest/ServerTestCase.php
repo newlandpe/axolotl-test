@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Newlandpe\PmmpTest;
 
 use Newlandpe\PmmpTest\Player\TestPlayer;
+use Newlandpe\PmmpTest\Session\SessionAdapter;
 use pocketmine\network\mcpe\NetworkSession;
+use pocketmine\network\mcpe\protocol\DisconnectPacket;
 use pocketmine\plugin\Plugin;
+use pocketmine\utils\TextFormat;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,15 +24,14 @@ abstract class ServerTestCase extends TestCase{
 	private array $sessions = [];
 
 	public function join(?string $name = null, string $ip = "127.0.0.1", string $locale = "en_US") : TestPlayer{
-		$adapter = Environment::$sessions ?? throw new \LogicException("Tests must be run by pmmp-test");
+		$adapter = $this->adapter();
 		$name ??= "T" . bin2hex(random_bytes(6));
-		$session = $adapter->connect($name, $ip, $locale);
-		$this->sessions[] = $session;
+		$session = $this->connect($name, $ip, $locale);
 
 		$player = null;
 		$this->waitUntil(function() use ($adapter, $session, &$player) : bool{
 			if(!$session->isConnected()){
-				$this->fail("The session was disconnected while joining");
+				$this->fail("Joining was refused: " . $this->refusal($session));
 			}
 			$current = $session->getPlayer();
 			if($current instanceof TestPlayer){
@@ -40,6 +42,39 @@ abstract class ServerTestCase extends TestCase{
 		}, self::JOIN_TIMEOUT, "player $name to spawn");
 
 		return $player;
+	}
+
+	/** Expects the server or a plugin to turn the player away; returns the reason shown to them. */
+	public function expectJoinRefused(?string $name = null, string $ip = "127.0.0.1", string $locale = "en_US") : string{
+		$adapter = $this->adapter();
+		$session = $this->connect($name ?? "T" . bin2hex(random_bytes(6)), $ip, $locale);
+		$this->waitUntil(function() use ($adapter, $session) : bool{
+			if($session->isConnected() && $adapter->advance($session) !== null){
+				$this->fail("The player was able to join");
+			}
+			return !$session->isConnected();
+		}, self::JOIN_TIMEOUT, "the join to be refused");
+
+		return $this->refusal($session);
+	}
+
+	private function adapter() : SessionAdapter{
+		return Environment::$sessions ?? throw new \LogicException("Tests must be run by pmmp-test");
+	}
+
+	private function connect(string $name, string $ip, string $locale) : NetworkSession{
+		$session = $this->adapter()->connect($name, $ip, $locale);
+		$this->sessions[] = $session;
+		return $session;
+	}
+
+	private function refusal(NetworkSession $session) : string{
+		foreach(Environment::$packets?->of($session) ?? [] as $packet){
+			if($packet instanceof DisconnectPacket){
+				return TextFormat::clean((string) $packet->message);
+			}
+		}
+		return "";
 	}
 
 	public function waitTicks(int $ticks) : void{

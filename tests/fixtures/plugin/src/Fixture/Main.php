@@ -6,6 +6,8 @@ namespace Fixture;
 
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
+use pocketmine\event\EventPriority;
+use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\form\Form;
 use pocketmine\network\mcpe\protocol\BossEventPacket;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
@@ -17,6 +19,14 @@ use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 
 final class Main extends PluginBase{
+
+	protected function onEnable() : void{
+		$this->getServer()->getPluginManager()->registerEvent(PlayerPreLoginEvent::class, function(PlayerPreLoginEvent $event) : void{
+			if($event->getIp() === "203.0.113.66"){
+				$event->setKickFlag(PlayerPreLoginEvent::KICK_FLAG_PLUGIN, "Blocked address");
+			}
+		}, EventPriority::NORMAL, $this);
+	}
 
 	public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
 		if($sender instanceof Player && $command->getName() === "effects"){
