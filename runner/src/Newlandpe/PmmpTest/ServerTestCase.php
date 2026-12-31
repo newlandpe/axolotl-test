@@ -22,6 +22,8 @@ abstract class ServerTestCase extends TestCase{
 
 	/** @var list<NetworkSession> */
 	private array $sessions = [];
+	/** @var list<string> */
+	private array $expectedErrors = [];
 
 	public function join(?string $name = null, string $ip = "127.0.0.1", string $locale = "en_US") : TestPlayer{
 		$adapter = $this->adapter();
@@ -100,6 +102,25 @@ abstract class ServerTestCase extends TestCase{
 		return Environment::$plugin ?? throw new \LogicException("The plugin under test is not loaded");
 	}
 
+	/** An error containing this text must be logged, and does not fail the test. */
+	public function expectLoggedError(string $part) : void{
+		$this->expectedErrors[] = $part;
+	}
+
+	/** @postCondition */
+	protected function assertOnlyExpectedErrorsWereLogged() : void{
+		$errors = Environment::$errors?->drain() ?? [];
+		foreach($this->expectedErrors as $part){
+			$matching = array_filter($errors, fn(string $error) => str_contains($error, $part));
+			self::assertNotEmpty($matching, "No error containing \"$part\" was logged");
+			$errors = array_diff_key($errors, $matching);
+		}
+		$this->expectedErrors = [];
+		if($errors !== []){
+			$this->fail("Errors were logged:\n" . implode("\n", $errors));
+		}
+	}
+
 	/** @after */
 	protected function disconnectTestPlayers() : void{
 		foreach($this->sessions as $session){
@@ -107,5 +128,10 @@ abstract class ServerTestCase extends TestCase{
 		}
 		$this->sessions = [];
 		$this->waitTicks(1);
+		//errors from quit handlers; those of a test that already failed are dropped with it
+		$errors = Environment::$errors?->drain() ?? [];
+		if($errors !== [] && !$this->hasFailed()){
+			$this->fail("Errors were logged while the players left:\n" . implode("\n", $errors));
+		}
 	}
 }

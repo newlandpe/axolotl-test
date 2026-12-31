@@ -67,6 +67,8 @@ final class Main extends PluginBase{
 			}
 		}elseif($sender instanceof Player && $command->getName() === "leave"){
 			$sender->kick("Kicked by the fixture");
+		}elseif($command->getName() === "broken"){
+			$this->getLogger()->error("Fixture failure");
 		}elseif($command->getName() === "hello"){
 			$sender->sendMessage("Hello, " . $sender->getName());
 		}elseif($sender instanceof Player){

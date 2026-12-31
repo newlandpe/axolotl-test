@@ -24,6 +24,8 @@ final class Runner extends PluginBase{
 	protected function onEnable() : void{
 		$adapter = new DefaultSessionAdapter($this->getServer());
 		Environment::$sessions = $adapter;
+		Environment::$errors = new ErrorLog();
+		$this->getServer()->getLogger()->addAttachment(Environment::$errors);
 		Environment::$packets = $packets = new PacketLog();
 		$this->getServer()->getPluginManager()->registerEvent(
 			DataPacketSendEvent::class,
@@ -86,6 +88,11 @@ final class Runner extends PluginBase{
 			}
 			$arguments[] = $run["tests"];
 			$exitCode = (new Command())->run($arguments, false);
+			$unclaimed = Environment::$errors?->drain() ?? [];
+			if($unclaimed !== []){
+				fwrite(STDERR, "Errors were logged outside of a test:\n" . implode("\n", $unclaimed) . "\n");
+				$exitCode = 1;
+			}
 		}catch(\Throwable $e){
 			$this->getLogger()->logException($e);
 		}

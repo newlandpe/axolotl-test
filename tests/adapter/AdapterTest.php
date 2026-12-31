@@ -181,6 +181,12 @@ final class AdapterTest extends ServerTestCase{
 		self::assertTrue($companion?->isEnabled());
 	}
 
+	public function testAnExpectedErrorDoesNotFailTheTest() : void{
+		$this->expectLoggedError("Fixture failure");
+
+		$this->join()->command("broken");
+	}
+
 	public function testPlayerCanQuitAndReturn() : void{
 		$player = $this->join("Returner");
 		$player->quit();

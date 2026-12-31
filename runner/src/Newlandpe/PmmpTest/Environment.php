@@ -14,4 +14,5 @@ final class Environment{
 	public static ?SessionAdapter $sessions = null;
 	public static ?Plugin $plugin = null;
 	public static ?PacketLog $packets = null;
+	public static ?ErrorLog $errors = null;
 }

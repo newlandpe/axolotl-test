@@ -3,6 +3,9 @@ version: 1.0.0
 main: Fixture\Main
 api: 5.0.0
 commands:
+  broken:
+    description: Logs an error
+    permission: fixture.use
   leave:
     description: Kicks the sender
     permission: fixture.use
