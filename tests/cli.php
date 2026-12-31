@@ -30,5 +30,6 @@ function scenario(string $config, int $exitCode, array $expected) : void{
 }
 
 scenario("restart.yml", 0, ["OK (1 test"]);
+scenario("isolation.yml", 0, ["OK (1 test"]);
 
 exit($failed ? 1 : 0);

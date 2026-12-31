@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Newlandpe\PmmpTest\Cli;
 
 /**
- * Runs the tests on a clean server. With phases, the server is restarted
+ * Runs the tests on a clean server, or with file isolation on one clean server
+ * and set of services per test file. With phases, the server is restarted
  * between them and keeps its data; services stay up.
  */
 final class TestRun{
@@ -21,11 +22,35 @@ final class TestRun{
 		$server = ServerCore::resolve($this->options["server"] ?? $this->config->server ?? throw new SetupException("No server is configured"));
 
 		$reports = new JUnitReport();
-		$exitCode = $this->runGroup($this->config->phases ?: [$this->config->tests], $phar, $phpunit, $server, $reports);
+		$groups = $this->config->isolateFiles
+			? array_map(fn(string $file) => [$file], $this->testFiles())
+			: [$this->config->phases ?: [$this->config->tests]];
+		$exitCode = 0;
+		foreach($groups as $paths){
+			$exitCode = max($exitCode, $this->runGroup($paths, $phar, $phpunit, $server, $reports));
+		}
 		if($this->options["log-junit"] !== null){
 			$reports->write(Paths::resolve((string) getcwd(), $this->options["log-junit"]));
 		}
 		return $exitCode;
+	}
+
+	/** @return list<string> */
+	private function testFiles() : array{
+		$tests = $this->config->tests;
+		if(is_file($tests)){
+			return [$tests];
+		}
+		$files = [];
+		if(is_dir($tests)){
+			foreach(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($tests, \FilesystemIterator::SKIP_DOTS)) as $file){
+				if(str_ends_with((string) $file, "Test.php")){
+					$files[] = (string) $file;
+				}
+			}
+		}
+		sort($files);
+		return $files ?: throw new SetupException("No *Test.php files in $tests");
 	}
 
 	/**
