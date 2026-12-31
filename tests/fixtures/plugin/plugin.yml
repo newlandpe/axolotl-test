@@ -1,0 +1,14 @@
+name: Fixture
+version: 1.0.0
+main: Fixture\Main
+api: 5.0.0
+commands:
+  hello:
+    description: Replies with a greeting
+    permission: fixture.use
+  menu:
+    description: Opens a form
+    permission: fixture.use
+permissions:
+  fixture.use:
+    default: true
