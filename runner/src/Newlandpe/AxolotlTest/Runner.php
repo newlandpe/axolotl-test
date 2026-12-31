@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest;
+namespace Newlandpe\AxolotlTest;
 
-use Newlandpe\PmmpTest\Player\PacketLog;
-use Newlandpe\PmmpTest\Player\TestPlayer;
-use Newlandpe\PmmpTest\Session\DefaultSessionAdapter;
+use Newlandpe\AxolotlTest\Player\PacketLog;
+use Newlandpe\AxolotlTest\Player\TestPlayer;
+use Newlandpe\AxolotlTest\Session\DefaultSessionAdapter;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerCreationEvent;
 use pocketmine\event\server\DataPacketSendEvent;

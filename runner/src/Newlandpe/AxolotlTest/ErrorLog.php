@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest;
+namespace Newlandpe\AxolotlTest;
 
 use pmmp\thread\ThreadSafeArray;
 use pocketmine\thread\log\ThreadSafeLoggerAttachment;

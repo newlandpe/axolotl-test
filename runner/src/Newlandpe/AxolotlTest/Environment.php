@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest;
+namespace Newlandpe\AxolotlTest;
 
-use Newlandpe\PmmpTest\Player\PacketLog;
-use Newlandpe\PmmpTest\Session\SessionAdapter;
+use Newlandpe\AxolotlTest\Player\PacketLog;
+use Newlandpe\AxolotlTest\Session\SessionAdapter;
 use pocketmine\plugin\Plugin;
 
 /** What the runner hands over to test cases, which PHPUnit instantiates on its own. */

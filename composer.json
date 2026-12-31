@@ -14,8 +14,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Newlandpe\\PmmpTest\\Cli\\": "src/Cli/",
-            "Newlandpe\\PmmpTest\\": "runner/src/Newlandpe/PmmpTest/"
+            "Newlandpe\\AxolotlTest\\Cli\\": "src/Cli/",
+            "Newlandpe\\AxolotlTest\\": "runner/src/Newlandpe/AxolotlTest/"
         }
     },
     "bin": ["bin/pmmp-test"]

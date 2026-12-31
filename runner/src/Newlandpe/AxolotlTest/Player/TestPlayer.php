@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Player;
+namespace Newlandpe\AxolotlTest\Player;
 
-use Newlandpe\PmmpTest\Environment;
-use Newlandpe\PmmpTest\ServerTestCase;
+use Newlandpe\AxolotlTest\Environment;
+use Newlandpe\AxolotlTest\ServerTestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use pocketmine\form\Form;
 use pocketmine\inventory\Inventory;

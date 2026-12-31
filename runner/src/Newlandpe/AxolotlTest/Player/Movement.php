@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Player;
+namespace Newlandpe\AxolotlTest\Player;
 
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Vector3;

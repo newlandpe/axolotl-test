@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Cli;
+namespace Newlandpe\AxolotlTest\Cli;
 
 /** Resolves "owner/repo@version" or a local path to a server PHAR. */
 final class ServerCore{

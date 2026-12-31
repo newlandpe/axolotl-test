@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Newlandpe\PmmpTest\ServerTestCase;
+use Newlandpe\AxolotlTest\ServerTestCase;
 
 final class SecondTest extends ServerTestCase{
 

@@ -4,10 +4,10 @@
 declare(strict_types=1);
 
 spl_autoload_register(static function(string $class) : void{
-	$prefix = "Newlandpe\\PmmpTest\\Cli\\";
+	$prefix = "Newlandpe\\AxolotlTest\\Cli\\";
 	if(str_starts_with($class, $prefix)){
 		require __DIR__ . "/../src/Cli/" . substr($class, strlen($prefix)) . ".php";
 	}
 });
 
-exit((new Newlandpe\PmmpTest\Cli\Application(dirname(__DIR__)))->run(array_slice($argv, 1)));
+exit((new Newlandpe\AxolotlTest\Cli\Application(dirname(__DIR__)))->run(array_slice($argv, 1)));

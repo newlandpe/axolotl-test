@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Cli;
+namespace Newlandpe\AxolotlTest\Cli;
 
 final class Application{
 

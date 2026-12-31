@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Cli;
+namespace Newlandpe\AxolotlTest\Cli;
 
 /** Joins the reports of several server runs into one file. */
 final class JUnitReport{

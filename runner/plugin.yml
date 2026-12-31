@@ -1,6 +1,6 @@
-name: PmmpTestRunner
+name: AxolotlTestRunner
 version: 0.1.0
-main: Newlandpe\PmmpTest\Runner
+main: Newlandpe\AxolotlTest\Runner
 api: 5.0.0
 # before the other plugins, so that errors they log while starting are collected
 load: STARTUP

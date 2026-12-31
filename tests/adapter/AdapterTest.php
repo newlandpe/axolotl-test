@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Newlandpe\PmmpTest\ServerTestCase;
+use Newlandpe\AxolotlTest\ServerTestCase;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerJumpEvent;

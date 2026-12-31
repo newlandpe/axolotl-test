@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Cli;
+namespace Newlandpe\AxolotlTest\Cli;
 
 /**
  * Runs the tests on a clean server, or with file isolation on one clean server
@@ -109,7 +109,7 @@ final class TestRun{
 			Paths::copy($plugin, $target);
 		}
 
-		$this->buildRunner("{$this->directory}/plugins/PmmpTestRunner.phar");
+		$this->buildRunner("{$this->directory}/plugins/AxolotlTestRunner.phar");
 
 		file_put_contents("{$this->directory}/server.properties", implode("\n", [
 			"language=eng",

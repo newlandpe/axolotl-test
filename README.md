@@ -5,7 +5,7 @@ PHPUnit integration tests that run inside a PocketMine-MP or Axolotl-PM server, 
 ## Writing a test
 
 ```php
-final class GreetingTest extends Newlandpe\PmmpTest\ServerTestCase {
+final class GreetingTest extends Newlandpe\AxolotlTest\ServerTestCase {
     public function testGreeting(): void {
         $player = $this->join();
         $player->command('hello');

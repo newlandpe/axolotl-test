@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Session;
+namespace Newlandpe\AxolotlTest\Session;
 
 use pocketmine\network\mcpe\PacketSender;
 

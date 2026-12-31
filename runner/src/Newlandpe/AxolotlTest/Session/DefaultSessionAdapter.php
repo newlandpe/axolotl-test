@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest\Session;
+namespace Newlandpe\AxolotlTest\Session;
 
-use Newlandpe\PmmpTest\Player\TestPlayer;
+use Newlandpe\AxolotlTest\Player\TestPlayer;
 use pocketmine\entity\Skin;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\lang\KnownTranslationFactory;

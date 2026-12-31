@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Newlandpe\PmmpTest;
+namespace Newlandpe\AxolotlTest;
 
-use Newlandpe\PmmpTest\Player\TestPlayer;
-use Newlandpe\PmmpTest\Session\SessionAdapter;
+use Newlandpe\AxolotlTest\Player\TestPlayer;
+use Newlandpe\AxolotlTest\Session\SessionAdapter;
 use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\DisconnectPacket;
 use pocketmine\plugin\Plugin;
