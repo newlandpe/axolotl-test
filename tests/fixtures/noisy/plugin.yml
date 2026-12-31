@@ -1,0 +1,4 @@
+name: Noisy
+version: 1.0.0
+main: Noisy\Main
+api: 5.0.0

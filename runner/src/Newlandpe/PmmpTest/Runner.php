@@ -79,6 +79,10 @@ final class Runner extends PluginBase{
 				throw new \RuntimeException("Plugin {$run["plugin"]} is not enabled");
 			}
 			require_once $run["phpunit"];
+			$startup = Environment::$errors?->drain() ?? [];
+			if($startup !== []){
+				fwrite(STDERR, "Errors were logged while the server started:\n" . implode("\n", $startup) . "\n");
+			}
 
 			$arguments = ["phpunit", "--no-configuration", "--do-not-cache-result", "--colors=never"];
 			if($run["filter"] !== null){
@@ -89,6 +93,9 @@ final class Runner extends PluginBase{
 			}
 			$arguments[] = $run["tests"];
 			$exitCode = (new Command())->run($arguments, false);
+			if($startup !== []){
+				$exitCode = 1;
+			}
 			$unclaimed = Environment::$errors?->drain() ?? [];
 			if($unclaimed !== []){
 				fwrite(STDERR, "Errors were logged outside of a test:\n" . implode("\n", $unclaimed) . "\n");
