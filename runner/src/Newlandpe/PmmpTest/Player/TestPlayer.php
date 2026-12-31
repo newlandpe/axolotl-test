@@ -18,6 +18,7 @@ use pocketmine\utils\TextFormat;
 
 /** A real player that remembers what the server sends to it. */
 class TestPlayer extends Player{
+	use HudState;
 	use ScreenExpectations;
 
 	/** @var list<string> */

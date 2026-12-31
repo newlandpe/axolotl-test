@@ -51,6 +51,16 @@ final class AdapterTest extends ServerTestCase{
 		self::assertNotEmpty($player->packets(SetTitlePacket::class));
 	}
 
+	public function testBossBarAndScoreboardAreTracked() : void{
+		$player = $this->join();
+		$player->command("hud");
+
+		$player->expectBossBar("Boss title");
+		$player->expectScoreboardLine("First line");
+		self::assertSame("Board title", $player->scoreboard()["title"] ?? null);
+		self::assertSame(0.5, $player->bossBars()[0]["health"]);
+	}
+
 	public function testPlayerCanQuitAndReturn() : void{
 		$player = $this->join("Returner");
 		$player->quit();

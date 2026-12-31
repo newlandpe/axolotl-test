@@ -7,7 +7,12 @@ namespace Fixture;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\form\Form;
+use pocketmine\network\mcpe\protocol\BossEventPacket;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
+use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
+use pocketmine\network\mcpe\protocol\SetScorePacket;
+use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
+use pocketmine\network\mcpe\protocol\types\ScorePacketEntryAction;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 
@@ -20,7 +25,27 @@ final class Main extends PluginBase{
 			$sender->sendPopup("Popup text");
 			$sender->sendTip("Tip text");
 			$sender->sendToastNotification("Toast title", "Toast body");
-			$sender->getNetworkSession()->sendDataPacket(PlaySoundPacket::create("random.fixture", 0.0, 0.0, 0.0, 1.0, 1.0, null));
+			$sound = new PlaySoundPacket();
+			$sound->soundName = "random.fixture";
+			$sound->x = $sound->y = $sound->z = 0.0;
+			$sound->volume = $sound->pitch = 1.0;
+			$sender->getNetworkSession()->sendDataPacket($sound);
+		}elseif($sender instanceof Player && $command->getName() === "hud"){
+			$session = $sender->getNetworkSession();
+			$session->sendDataPacket(BossEventPacket::show(1, "Boss title", 0.5));
+			$session->sendDataPacket(SetDisplayObjectivePacket::create("sidebar", "board", "Board title", "dummy", 0));
+			$entry = new ScorePacketEntry();
+			$entry->scoreboardId = 1;
+			$entry->objectiveName = "board";
+			$entry->score = 1;
+			$entry->customName = "First line";
+			if(class_exists(ScorePacketEntryAction::class)){
+				$entry->action = ScorePacketEntryAction::CHANGE_FAKE_PLAYER;
+				$session->sendDataPacket(SetScorePacket::create([$entry]));
+			}else{
+				$entry->type = ScorePacketEntry::TYPE_FAKE_PLAYER;
+				$session->sendDataPacket(SetScorePacket::create(SetScorePacket::TYPE_CHANGE, [$entry]));
+			}
 		}elseif($command->getName() === "hello"){
 			$sender->sendMessage("Hello, " . $sender->getName());
 		}elseif($sender instanceof Player){

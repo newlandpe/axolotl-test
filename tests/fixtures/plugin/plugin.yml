@@ -3,6 +3,9 @@ version: 1.0.0
 main: Fixture\Main
 api: 5.0.0
 commands:
+  hud:
+    description: Shows a boss bar and a sidebar
+    permission: fixture.use
   effects:
     description: Sends screen effects
     permission: fixture.use
