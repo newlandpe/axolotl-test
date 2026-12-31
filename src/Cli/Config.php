@@ -8,6 +8,7 @@ final class Config{
 
 	/**
 	 * @param list<string>                       $plugins
+	 * @param list<string>                       $phases
 	 * @param array<string, array<string, mixed>> $services
 	 */
 	private function __construct(
@@ -16,6 +17,7 @@ final class Config{
 		public readonly string $tests,
 		public readonly int $timeout,
 		public readonly array $plugins,
+		public readonly array $phases,
 		public readonly array $services
 	){}
 
@@ -28,6 +30,7 @@ final class Config{
 			throw new SetupException("Configuration file $file is not a YAML map");
 		}
 		$root = dirname((string) realpath($file));
+		$phases = array_values(array_map(fn(mixed $phase) => Paths::resolve($root, (string) $phase), (array) ($data["phases"] ?? [])));
 
 		return new self(
 			$root,
@@ -35,6 +38,7 @@ final class Config{
 			Paths::resolve($root, (string) ($data["tests"] ?? "tests")),
 			(int) ($data["timeout"] ?? 120),
 			array_values(array_map(fn(mixed $plugin) => Paths::resolve($root, (string) $plugin), (array) ($data["plugins"] ?? []))),
+			$phases,
 			(array) ($data["services"] ?? [])
 		);
 	}

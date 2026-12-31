@@ -1,0 +1,4 @@
+server: axolotl-pm/PocketMine-MP@5.53.0
+phases:
+  - cli/restart/before
+  - cli/restart/after

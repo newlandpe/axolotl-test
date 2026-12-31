@@ -4,21 +4,35 @@ declare(strict_types=1);
 
 namespace Newlandpe\PmmpTest\Cli;
 
-/** One clean server, one PHPUnit run. */
+/**
+ * Runs the tests on a clean server. With phases, the server is restarted
+ * between them and keeps its data; services stay up.
+ */
 final class TestRun{
 
 	private string $directory;
 
 	/** @param array<string, string|null> $options */
-	public function __construct(private string $packageRoot, private Config $config, private array $options){
-		$this->directory = sys_get_temp_dir() . "/pmmp-test-" . bin2hex(random_bytes(6));
-	}
+	public function __construct(private string $packageRoot, private Config $config, private array $options){}
 
 	public function execute() : int{
 		$phar = $this->requireFile("phar", "--phar");
 		$phpunit = $this->requireFile("phpunit", "--phpunit or PMMP_TEST_PHPUNIT");
 		$server = ServerCore::resolve($this->options["server"] ?? $this->config->server ?? throw new SetupException("No server is configured"));
 
+		$reports = new JUnitReport();
+		$exitCode = $this->runGroup($this->config->phases ?: [$this->config->tests], $phar, $phpunit, $server, $reports);
+		if($this->options["log-junit"] !== null){
+			$reports->write(Paths::resolve((string) getcwd(), $this->options["log-junit"]));
+		}
+		return $exitCode;
+	}
+
+	/**
+	 * @param list<string> $paths one server start each, over the same data
+	 */
+	private function runGroup(array $paths, string $phar, string $phpunit, string $server, JUnitReport $reports) : int{
+		$this->directory = sys_get_temp_dir() . "/pmmp-test-" . bin2hex(random_bytes(6));
 		$services = [];
 		try{
 			Paths::makeDirectory("{$this->directory}/plugins");
@@ -26,8 +40,18 @@ final class TestRun{
 				$services[] = $service = new Service((string) $name, (array) $definition, $this->config->root, $this->directory);
 				$service->start();
 			}
-			$this->prepare($phar, $phpunit);
-			return $this->runServer($server);
+			$plugin = $this->prepare($phar);
+			foreach($paths as $tests){
+				$junit = "{$this->directory}/junit.xml";
+				$this->writeRunFile($plugin, $phpunit, $tests, $junit);
+				$exitCode = $this->runServer($server);
+				$reports->add($junit);
+				if($exitCode !== 0){
+					//later phases depend on what this one left behind
+					return $exitCode;
+				}
+			}
+			return 0;
 		}finally{
 			foreach(array_reverse($services) as $service){
 				$service->stop();
@@ -44,7 +68,8 @@ final class TestRun{
 		return (string) realpath($path);
 	}
 
-	private function prepare(string $phar, string $phpunit) : void{
+	/** @return string the name of the plugin under test */
+	private function prepare(string $phar) : string{
 		$description = yaml_parse((string) @file_get_contents("phar://$phar/plugin.yml"));
 		if(!is_array($description) || !isset($description["name"])){
 			throw new SetupException("$phar has no readable plugin.yml");
@@ -60,17 +85,6 @@ final class TestRun{
 		}
 
 		$this->buildRunner("{$this->directory}/plugins/PmmpTestRunner.phar");
-
-		$junit = $this->options["log-junit"];
-		file_put_contents("{$this->directory}/run.json", json_encode([
-			"plugin" => $description["name"],
-			"phpunit" => $phpunit,
-			"tests" => $this->config->tests,
-			"filter" => $this->options["filter"],
-			"junit" => $junit === null ? null : Paths::resolve((string) getcwd(), $junit),
-			"started" => "{$this->directory}/started",
-			"result" => "{$this->directory}/result.json"
-		], JSON_THROW_ON_ERROR));
 
 		file_put_contents("{$this->directory}/server.properties", implode("\n", [
 			"language=eng",
@@ -88,6 +102,23 @@ final class TestRun{
 			"auto-updater" => ["enabled" => false],
 			"anonymous-statistics" => ["enabled" => false]
 		]));
+
+		return (string) $description["name"];
+	}
+
+	private function writeRunFile(string $plugin, string $phpunit, string $tests, string $junit) : void{
+		foreach(["started", "result.json", "php-errors.log", "junit.xml"] as $leftover){
+			@unlink("{$this->directory}/$leftover");
+		}
+		file_put_contents("{$this->directory}/run.json", json_encode([
+			"plugin" => $plugin,
+			"phpunit" => $phpunit,
+			"tests" => $tests,
+			"filter" => $this->options["filter"],
+			"junit" => $junit,
+			"started" => "{$this->directory}/started",
+			"result" => "{$this->directory}/result.json"
+		], JSON_THROW_ON_ERROR));
 	}
 
 	/** Built in a child process because phar.readonly cannot be changed at runtime. */
