@@ -13,7 +13,7 @@ use pocketmine\network\mcpe\NetworkSession;
 interface SessionAdapter{
 
 	/** Opens a session and logs it in under the given name. */
-	public function connect(string $name) : NetworkSession;
+	public function connect(string $name, string $ip, string $locale) : NetworkSession;
 
 	/** Moves the spawn sequence forward; returns the player once it has spawned. */
 	public function advance(NetworkSession $session) : ?TestPlayer;

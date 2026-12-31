@@ -20,10 +20,10 @@ abstract class ServerTestCase extends TestCase{
 	/** @var list<NetworkSession> */
 	private array $sessions = [];
 
-	public function join(?string $name = null) : TestPlayer{
+	public function join(?string $name = null, string $ip = "127.0.0.1", string $locale = "en_US") : TestPlayer{
 		$adapter = Environment::$sessions ?? throw new \LogicException("Tests must be run by pmmp-test");
 		$name ??= "T" . bin2hex(random_bytes(6));
-		$session = $adapter->connect($name);
+		$session = $adapter->connect($name, $ip, $locale);
 		$this->sessions[] = $session;
 
 		$player = null;

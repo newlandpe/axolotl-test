@@ -32,7 +32,7 @@ final class DefaultSessionAdapter implements SessionAdapter{
 		$this->sessions = new \WeakMap();
 	}
 
-	public function connect(string $name) : NetworkSession{
+	public function connect(string $name, string $ip, string $locale) : NetworkSession{
 		$typeConverter = TypeConverter::getInstance();
 		$broadcaster = new StandardPacketBroadcaster($this->server);
 		$manager = $this->server->getNetwork()->getSessionManager();
@@ -45,7 +45,7 @@ final class DefaultSessionAdapter implements SessionAdapter{
 			new StandardEntityEventBroadcaster($broadcaster, $typeConverter),
 			ZlibCompressor::getInstance(),
 			$typeConverter,
-			"127.0.0.1",
+			$ip,
 			19132
 		);
 		$this->sessions[$session] = true;
@@ -54,7 +54,7 @@ final class DefaultSessionAdapter implements SessionAdapter{
 			$name,
 			Uuid::uuid3(Uuid::NAMESPACE_OID, strtolower($name)),
 			new Skin("Standard_Custom", str_repeat("\xff", 8192)),
-			"en_US"
+			$locale
 		);
 		$this->write($session, "info", $info);
 		$manager->markLoginReceived($session);

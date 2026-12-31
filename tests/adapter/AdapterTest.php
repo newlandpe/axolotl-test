@@ -71,6 +71,13 @@ final class AdapterTest extends ServerTestCase{
 		self::assertSame("Kicked by the fixture", $player->disconnectReason());
 	}
 
+	public function testAddressAndLocaleCanBeChosen() : void{
+		$player = $this->join(ip: "198.51.100.7", locale: "uk_UA");
+
+		self::assertSame("198.51.100.7", $player->getNetworkSession()->getIp());
+		self::assertSame("uk_UA", $player->getLocale());
+	}
+
 	public function testPlayerCanQuitAndReturn() : void{
 		$player = $this->join("Returner");
 		$player->quit();
