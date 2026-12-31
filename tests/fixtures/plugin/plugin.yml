@@ -3,6 +3,9 @@ version: 1.0.0
 main: Fixture\Main
 api: 5.0.0
 commands:
+  effects:
+    description: Sends screen effects
+    permission: fixture.use
   hello:
     description: Replies with a greeting
     permission: fixture.use

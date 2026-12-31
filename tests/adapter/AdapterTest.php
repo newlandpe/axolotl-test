@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Newlandpe\PmmpTest\ServerTestCase;
+use pocketmine\network\mcpe\protocol\SetTitlePacket;
 
 final class AdapterTest extends ServerTestCase{
 
@@ -34,6 +35,14 @@ final class AdapterTest extends ServerTestCase{
 		$player->expectForm("Menu")->click("Greet");
 
 		$player->expectMessage("Greetings from the menu");
+	}
+
+	public function testSentPacketsAreRecorded() : void{
+		$player = $this->join();
+		$player->command("effects");
+
+		$title = $player->expectPacket(SetTitlePacket::class, fn(SetTitlePacket $packet) => $packet->type === SetTitlePacket::TYPE_SET_TITLE);
+		self::assertSame("Big title", $title->text);
 	}
 
 	public function testPlayerCanQuitAndReturn() : void{

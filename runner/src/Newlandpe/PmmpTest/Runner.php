@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Newlandpe\PmmpTest;
 
+use Newlandpe\PmmpTest\Player\PacketLog;
 use Newlandpe\PmmpTest\Player\TestPlayer;
 use Newlandpe\PmmpTest\Session\DefaultSessionAdapter;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerCreationEvent;
+use pocketmine\event\server\DataPacketSendEvent;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\scheduler\TaskHandler;
@@ -22,6 +24,21 @@ final class Runner extends PluginBase{
 	protected function onEnable() : void{
 		$adapter = new DefaultSessionAdapter($this->getServer());
 		Environment::$sessions = $adapter;
+		Environment::$packets = $packets = new PacketLog();
+		$this->getServer()->getPluginManager()->registerEvent(
+			DataPacketSendEvent::class,
+			function(DataPacketSendEvent $event) use ($adapter, $packets) : void{
+				foreach($event->getTargets() as $session){
+					if($adapter->owns($session)){
+						foreach($event->getPackets() as $packet){
+							$packets->add($session, $packet);
+						}
+					}
+				}
+			},
+			EventPriority::MONITOR,
+			$this
+		);
 		$this->getServer()->getPluginManager()->registerEvent(
 			PlayerCreationEvent::class,
 			function(PlayerCreationEvent $event) use ($adapter) : void{

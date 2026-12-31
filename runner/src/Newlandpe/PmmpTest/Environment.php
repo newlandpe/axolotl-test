@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Newlandpe\PmmpTest;
 
+use Newlandpe\PmmpTest\Player\PacketLog;
 use Newlandpe\PmmpTest\Session\SessionAdapter;
 use pocketmine\plugin\Plugin;
 
@@ -12,4 +13,5 @@ final class Environment{
 
 	public static ?SessionAdapter $sessions = null;
 	public static ?Plugin $plugin = null;
+	public static ?PacketLog $packets = null;
 }

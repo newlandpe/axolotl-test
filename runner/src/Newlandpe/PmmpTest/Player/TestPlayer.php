@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Newlandpe\PmmpTest\Player;
 
+use Newlandpe\PmmpTest\Environment;
 use Newlandpe\PmmpTest\ServerTestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use pocketmine\form\Form;
@@ -11,6 +12,7 @@ use pocketmine\inventory\Inventory;
 use pocketmine\lang\Translatable;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
+use pocketmine\network\mcpe\protocol\ClientboundPacket;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
@@ -24,6 +26,8 @@ class TestPlayer extends Player{
 	private array $receivedForms = [];
 	private int $formCursor = 0;
 	private ?ServerTestCase $testCase = null;
+	/** @var array<string, int> */
+	private array $packetCursors = [];
 
 	public function bind(ServerTestCase $testCase) : void{
 		$this->testCase = $testCase;
@@ -75,6 +79,44 @@ class TestPlayer extends Player{
 			}
 			return false;
 		}, $timeout, "form \"$title\"");
+
+		return $match;
+	}
+
+	/**
+	 * @template T of ClientboundPacket
+	 * @param class-string<T>|null $class
+	 *
+	 * @return ($class is null ? list<ClientboundPacket> : list<T>)
+	 */
+	public function packets(?string $class = null) : array{
+		$packets = Environment::$packets?->of($this->getNetworkSession()) ?? [];
+		return $class === null ? $packets : array_values(array_filter($packets, fn(ClientboundPacket $packet) => $packet instanceof $class));
+	}
+
+	/**
+	 * Waits for a packet of the given class received after the previous match.
+	 *
+	 * @template T of ClientboundPacket
+	 * @param class-string<T>         $class
+	 * @param (callable(T): bool)|null $filter
+	 *
+	 * @return T
+	 */
+	public function expectPacket(string $class, ?callable $filter = null, int $timeout = 100, ?string $what = null, ?string $cursor = null) : ClientboundPacket{
+		$cursor ??= $class;
+		$match = null;
+		$this->await(function() use ($class, $filter, $cursor, &$match) : bool{
+			$packets = $this->packets($class);
+			for($i = $this->packetCursors[$cursor] ?? 0, $count = count($packets); $i < $count; ++$i){
+				if($filter === null || $filter($packets[$i])){
+					$this->packetCursors[$cursor] = $i + 1;
+					$match = $packets[$i];
+					return true;
+				}
+			}
+			return false;
+		}, $timeout, $what ?? "packet $class");
 
 		return $match;
 	}

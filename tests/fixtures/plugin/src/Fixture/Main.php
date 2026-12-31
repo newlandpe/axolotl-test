@@ -13,7 +13,13 @@ use pocketmine\plugin\PluginBase;
 final class Main extends PluginBase{
 
 	public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
-		if($command->getName() === "hello"){
+		if($sender instanceof Player && $command->getName() === "effects"){
+			$sender->sendTitle("Big title", "Small title");
+			$sender->sendActionBarMessage("Action bar text");
+			$sender->sendPopup("Popup text");
+			$sender->sendTip("Tip text");
+			$sender->sendToastNotification("Toast title", "Toast body");
+		}elseif($command->getName() === "hello"){
 			$sender->sendMessage("Hello, " . $sender->getName());
 		}elseif($sender instanceof Player){
 			$sender->sendForm(new class implements Form{
