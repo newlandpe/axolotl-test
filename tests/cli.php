@@ -32,5 +32,6 @@ function scenario(string $config, int $exitCode, array $expected) : void{
 scenario("restart.yml", 0, ["OK (1 test"]);
 scenario("isolation.yml", 0, ["OK (1 test"]);
 scenario("errors.yml", 1, ["ErrorTest::testLoggedErrorFailsTheTest", "Errors were logged", "Fixture failure", "Tests: 1,"]);
+scenario("hang.yml", 1, ["Test HangTest::testNeverReturns took longer than 5 seconds"]);
 
 exit($failed ? 1 : 0);

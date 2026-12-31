@@ -132,7 +132,7 @@ final class TestRun{
 	}
 
 	private function writeRunFile(string $plugin, string $phpunit, string $tests, string $junit) : void{
-		foreach(["started", "result.json", "php-errors.log", "junit.xml"] as $leftover){
+		foreach(["started", "progress", "result.json", "php-errors.log", "junit.xml"] as $leftover){
 			@unlink("{$this->directory}/$leftover");
 		}
 		file_put_contents("{$this->directory}/run.json", json_encode([
@@ -142,6 +142,7 @@ final class TestRun{
 			"filter" => $this->options["filter"],
 			"junit" => $junit,
 			"started" => "{$this->directory}/started",
+			"progress" => "{$this->directory}/progress",
 			"result" => "{$this->directory}/result.json"
 		], JSON_THROW_ON_ERROR));
 	}
@@ -173,22 +174,14 @@ final class TestRun{
 			throw new SetupException("The server could not be started");
 		}
 
-		$deadline = microtime(true) + $this->config->timeout;
-		$timedOut = false;
-		while(proc_get_status($process)["running"]){
-			if(microtime(true) > $deadline){
-				$timedOut = true;
-				proc_terminate($process, 9);
-			}
-			usleep(100_000);
-		}
+		$failure = $this->watch($process);
 		proc_close($process);
 
 		if(!is_file("{$this->directory}/started")){
-			throw new SetupException($timedOut ? "The server timed out before the tests started" : "The server stopped before the tests started");
+			throw new SetupException($failure !== null ? "The server timed out before the tests started" : "The server stopped before the tests started");
 		}
-		if(!is_file("{$this->directory}/result.json")){
-			fwrite(STDERR, $timedOut ? "The test run timed out\n" : "The server stopped without a test result\n");
+		if($failure !== null || !is_file("{$this->directory}/result.json")){
+			fwrite(STDERR, ($failure ?? "The server stopped without a test result") . "\n");
 			return 1;
 		}
 		$result = json_decode((string) file_get_contents("{$this->directory}/result.json"), true, flags: JSON_THROW_ON_ERROR);
@@ -197,5 +190,38 @@ final class TestRun{
 			return 1;
 		}
 		return $result["exitCode"] === 0 ? 0 : 1;
+	}
+
+	/**
+	 * Waits for the server to exit, killing it when the run or a single test takes too long.
+	 *
+	 * @param resource $process
+	 *
+	 * @return string|null why the server was killed
+	 */
+	private function watch($process) : ?string{
+		$deadline = microtime(true) + $this->config->timeout;
+		$test = "";
+		$testDeadline = INF;
+		$failure = null;
+		while(proc_get_status($process)["running"]){
+			$current = (string) @file_get_contents("{$this->directory}/progress");
+			if($current !== $test){
+				$test = $current;
+				$testDeadline = $test === "" ? INF : microtime(true) + $this->config->testTimeout;
+			}
+			if($failure === null){
+				if(microtime(true) > $testDeadline){
+					$failure = "Test $test took longer than {$this->config->testTimeout} seconds";
+				}elseif(microtime(true) > $deadline){
+					$failure = "The test run timed out" . ($test === "" ? "" : " while running $test");
+				}
+				if($failure !== null){
+					proc_terminate($process, 9);
+				}
+			}
+			usleep(100_000);
+		}
+		return $failure;
 	}
 }

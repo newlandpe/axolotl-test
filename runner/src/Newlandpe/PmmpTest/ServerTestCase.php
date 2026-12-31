@@ -60,6 +60,12 @@ abstract class ServerTestCase extends TestCase{
 		return $this->refusal($session);
 	}
 
+	private function writeProgress(string $test) : void{
+		if(Environment::$progressFile !== null){
+			file_put_contents(Environment::$progressFile, $test);
+		}
+	}
+
 	private function adapter() : SessionAdapter{
 		return Environment::$sessions ?? throw new \LogicException("Tests must be run by pmmp-test");
 	}
@@ -107,6 +113,11 @@ abstract class ServerTestCase extends TestCase{
 		$this->expectedErrors[] = $part;
 	}
 
+	/** @before */
+	protected function reportRunningTest() : void{
+		$this->writeProgress(static::class . "::" . $this->getName());
+	}
+
 	/** @postCondition */
 	protected function assertOnlyExpectedErrorsWereLogged() : void{
 		$errors = Environment::$errors?->drain() ?? [];
@@ -128,6 +139,7 @@ abstract class ServerTestCase extends TestCase{
 		}
 		$this->sessions = [];
 		$this->waitTicks(1);
+		$this->writeProgress("");
 		//errors from quit handlers; those of a test that already failed are dropped with it
 		$errors = Environment::$errors?->drain() ?? [];
 		if($errors !== [] && !$this->hasFailed()){

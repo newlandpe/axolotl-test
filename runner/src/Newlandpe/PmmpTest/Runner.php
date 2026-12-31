@@ -73,6 +73,7 @@ final class Runner extends PluginBase{
 		try{
 			$run = json_decode((string) file_get_contents((string) getenv("PMMP_TEST_RUN")), true, flags: JSON_THROW_ON_ERROR);
 			file_put_contents($run["started"], "");
+			Environment::$progressFile = $run["progress"];
 			Environment::$plugin = $this->getServer()->getPluginManager()->getPlugin($run["plugin"]);
 			if(Environment::$plugin === null || !Environment::$plugin->isEnabled()){
 				throw new \RuntimeException("Plugin {$run["plugin"]} is not enabled");

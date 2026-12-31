@@ -15,4 +15,6 @@ final class Environment{
 	public static ?Plugin $plugin = null;
 	public static ?PacketLog $packets = null;
 	public static ?ErrorLog $errors = null;
+	/** Holds the name of the running test, for the CLI to watch. */
+	public static ?string $progressFile = null;
 }
