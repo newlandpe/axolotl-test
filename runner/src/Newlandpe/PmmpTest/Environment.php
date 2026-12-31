@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Newlandpe\PmmpTest;
+
+use Newlandpe\PmmpTest\Session\SessionAdapter;
+use pocketmine\plugin\Plugin;
+
+/** What the runner hands over to test cases, which PHPUnit instantiates on its own. */
+final class Environment{
+
+	public static ?SessionAdapter $sessions = null;
+	public static ?Plugin $plugin = null;
+}
