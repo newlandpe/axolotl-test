@@ -175,6 +175,12 @@ final class AdapterTest extends ServerTestCase{
 		}
 	}
 
+	public function testAdditionalPluginsAreLoaded() : void{
+		$companion = $this->plugin()->getServer()->getPluginManager()->getPlugin("Companion");
+
+		self::assertTrue($companion?->isEnabled());
+	}
+
 	public function testPlayerCanQuitAndReturn() : void{
 		$player = $this->join("Returner");
 		$player->quit();

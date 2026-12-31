@@ -51,6 +51,14 @@ final class TestRun{
 		}
 		Paths::copy($phar, "{$this->directory}/plugins/" . basename($phar));
 
+		foreach($this->config->plugins as $plugin){
+			$target = "{$this->directory}/plugins/" . basename($plugin);
+			if(!is_file($plugin) || file_exists($target)){
+				throw new SetupException("Plugin $plugin is missing or its file name is already taken");
+			}
+			Paths::copy($plugin, $target);
+		}
+
 		$this->buildRunner("{$this->directory}/plugins/PmmpTestRunner.phar");
 
 		$junit = $this->options["log-junit"];

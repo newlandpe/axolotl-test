@@ -1,3 +1,5 @@
 server: axolotl-pm/PocketMine-MP@5.53.0
 tests: adapter
 timeout: 120
+plugins:
+  - ../build/Companion.phar

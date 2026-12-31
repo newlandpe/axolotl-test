@@ -6,12 +6,16 @@ namespace Newlandpe\PmmpTest\Cli;
 
 final class Config{
 
-	/** @param array<string, array<string, mixed>> $services */
+	/**
+	 * @param list<string>                       $plugins
+	 * @param array<string, array<string, mixed>> $services
+	 */
 	private function __construct(
 		public readonly string $root,
 		public readonly ?string $server,
 		public readonly string $tests,
 		public readonly int $timeout,
+		public readonly array $plugins,
 		public readonly array $services
 	){}
 
@@ -30,6 +34,7 @@ final class Config{
 			isset($data["server"]) ? (string) $data["server"] : null,
 			Paths::resolve($root, (string) ($data["tests"] ?? "tests")),
 			(int) ($data["timeout"] ?? 120),
+			array_values(array_map(fn(mixed $plugin) => Paths::resolve($root, (string) $plugin), (array) ($data["plugins"] ?? []))),
 			(array) ($data["services"] ?? [])
 		);
 	}

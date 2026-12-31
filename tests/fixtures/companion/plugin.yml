@@ -1,0 +1,4 @@
+name: Companion
+version: 1.0.0
+main: Companion\Main
+api: 5.0.0
