@@ -1,0 +1,54 @@
+name: pmmp-test
+description: Run PHPUnit integration tests against a built PocketMine-MP plugin PHAR
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  phar:
+    description: Plugin PHAR under test
+    required: true
+  server:
+    description: Server core as owner/repo@version; overrides the configuration
+    required: false
+    default: ''
+  config:
+    description: Path to the configuration file
+    required: false
+    default: pmmp-test.yml
+  phpunit-version:
+    description: PHPUnit 9.6 release to download
+    required: false
+    default: '9.6.29'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up PHP and PHPUnit
+      shell: bash
+      env:
+        PHPUNIT_VERSION: ${{ inputs.phpunit-version }}
+      run: |
+        root="$RUNNER_TEMP/pmmp-test"
+        mkdir -p "$root"
+        curl -fsSL --retry 3 "https://github.com/axolotl-pm/PHP-Binaries/releases/download/pm5-php-8.4-latest/PHP-8.4-Linux-x86_64-PM5.tar.gz" | tar -xz -C "$root"
+        runtime="$root/bin/php7"
+        extensions=("$runtime"/lib/php/extensions/*)
+        printf '\nextension_dir="%s"\nerror_reporting=E_ALL\n' "${extensions[0]}" >> "$runtime/bin/php.ini"
+        curl -fsSL --retry 3 -o "$root/phpunit.phar" "https://phar.phpunit.de/phpunit-$PHPUNIT_VERSION.phar"
+
+    - name: Run tests
+      shell: bash
+      env:
+        PHAR: ${{ inputs.phar }}
+        SERVER: ${{ inputs.server }}
+        CONFIG: ${{ inputs.config }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        root="$RUNNER_TEMP/pmmp-test"
+        export PHPRC="$root/bin/php7/bin/php.ini"
+        arguments=(run --phar "$PHAR" --config "$CONFIG" --phpunit "$root/phpunit.phar")
+        if [[ -n "$SERVER" ]]; then
+          arguments+=(--server "$SERVER")
+        fi
+        "$root/bin/php7/bin/php" "$ACTION_PATH/bin/pmmp-test" "${arguments[@]}"
