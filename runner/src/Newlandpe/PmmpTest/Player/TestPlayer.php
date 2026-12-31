@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Newlandpe\PmmpTest\Player;
+
+use Newlandpe\PmmpTest\ServerTestCase;
+use PHPUnit\Framework\AssertionFailedError;
+use pocketmine\form\Form;
+use pocketmine\inventory\Inventory;
+use pocketmine\lang\Translatable;
+use pocketmine\math\Facing;
+use pocketmine\math\Vector3;
+use pocketmine\player\Player;
+use pocketmine\utils\TextFormat;
+
+/** A real player that remembers what the server sends to it. */
+class TestPlayer extends Player{
+
+	/** @var list<string> */
+	private array $receivedMessages = [];
+	private int $messageCursor = 0;
+	/** @var list<Form> */
+	private array $receivedForms = [];
+	private int $formCursor = 0;
+	private ?ServerTestCase $testCase = null;
+
+	public function bind(ServerTestCase $testCase) : void{
+		$this->testCase = $testCase;
+	}
+
+	public function sendMessage(Translatable|string $message) : void{
+		$text = $message instanceof Translatable ? $this->getLanguage()->translate($message) : $message;
+		$this->receivedMessages[] = TextFormat::clean($text);
+		parent::sendMessage($message);
+	}
+
+	public function sendForm(Form $form) : void{
+		$this->receivedForms[] = $form;
+		parent::sendForm($form);
+	}
+
+	/** @return list<string> */
+	public function messages() : array{
+		return $this->receivedMessages;
+	}
+
+	public function hasSpawned() : bool{
+		return $this->spawned;
+	}
+
+	/** Waits for a message received after the previous match. */
+	public function expectMessage(string $part, int $timeout = 100) : void{
+		$this->await(function() use ($part) : bool{
+			for($i = $this->messageCursor, $count = count($this->receivedMessages); $i < $count; ++$i){
+				if(str_contains($this->receivedMessages[$i], $part)){
+					$this->messageCursor = $i + 1;
+					return true;
+				}
+			}
+			return false;
+		}, $timeout, "message \"$part\"");
+	}
+
+	public function expectForm(string $title, int $timeout = 100) : TestForm{
+		$match = null;
+		$this->await(function() use ($title, &$match) : bool{
+			for($i = $this->formCursor, $count = count($this->receivedForms); $i < $count; ++$i){
+				$form = new TestForm($this, $this->receivedForms[$i]);
+				if($form->title() === $title){
+					$this->formCursor = $i + 1;
+					$match = $form;
+					return true;
+				}
+			}
+			return false;
+		}, $timeout, "form \"$title\"");
+
+		return $match;
+	}
+
+	/** The server takes a limited number of messages per tick, so wait for the next one when out. */
+	public function chat(string $message) : bool{
+		if($this->messageCounter <= 0 && \Fiber::getCurrent() !== null){
+			$this->testCase()->waitTicks(1);
+		}
+		return parent::chat($message);
+	}
+
+	/** Runs a command the way a client does, without the leading slash. */
+	public function command(string $line) : bool{
+		return $this->chat("/" . $line);
+	}
+
+	public function quit() : void{
+		$this->getNetworkSession()->onClientDisconnect("Test player left");
+	}
+
+	public function interactBlock(Vector3 $pos, int $face = Facing::UP, Vector3 $clickOffset = new Vector3(0.5, 1.0, 0.5)) : bool{
+		return parent::interactBlock($pos, $face, $clickOffset);
+	}
+
+	public function window() : ?Inventory{
+		return $this->getCurrentWindow();
+	}
+
+	/** Adds what the player did receive to the timeout failure. */
+	private function await(callable $condition, int $timeout, string $what) : void{
+		try{
+			$this->testCase()->waitUntil($condition, $timeout, $what);
+		}catch(AssertionFailedError $e){
+			throw new AssertionFailedError($e->getMessage() . "\nReceived messages:\n  " . implode("\n  ", $this->receivedMessages));
+		}
+	}
+
+	private function testCase() : ServerTestCase{
+		return $this->testCase ?? throw new \LogicException("The player is not bound to a test case");
+	}
+}
