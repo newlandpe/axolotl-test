@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Newlandpe\PmmpTest\ServerTestCase;
 use pocketmine\block\VanillaBlocks;
+use pocketmine\event\EventPriority;
+use pocketmine\event\player\PlayerJumpEvent;
 use pocketmine\item\VanillaItems;
+use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\SetTitlePacket;
 
 final class AdapterTest extends ServerTestCase{
@@ -114,6 +117,61 @@ final class AdapterTest extends ServerTestCase{
 			self::assertNull($player->window());
 		}finally{
 			$player->getWorld()->setBlock($chest, VanillaBlocks::AIR());
+		}
+	}
+
+	public function testPlayerWalksUntilBlocked() : void{
+		$player = $this->join();
+		$player->fall();
+		$start = $player->getPosition();
+
+		self::assertTrue($player->walkTo($start->add(3, 0, 0)));
+		self::assertEqualsWithDelta($start->x + 3, $player->getPosition()->x, 0.05);
+
+		$wall = $player->getPosition()->floor()->add(2, 0, 0);
+		$world = $player->getWorld();
+		$world->setBlock($wall, VanillaBlocks::STONE());
+		$world->setBlock($wall->up(), VanillaBlocks::STONE());
+		try{
+			self::assertFalse($player->walkTo($start->add(8, 0, 0)));
+			self::assertLessThan($wall->x, $player->getPosition()->x);
+		}finally{
+			$world->setBlock($wall, VanillaBlocks::AIR());
+			$world->setBlock($wall->up(), VanillaBlocks::AIR());
+		}
+	}
+
+	public function testJumpingAndFalling() : void{
+		$player = $this->join();
+		$player->fall();
+		$ground = $player->getPosition();
+
+		$jumps = 0;
+		$this->plugin()->getServer()->getPluginManager()->registerEvent(PlayerJumpEvent::class, function() use (&$jumps) : void{
+			++$jumps;
+		}, EventPriority::MONITOR, $this->plugin());
+		$player->jumpInPlace();
+		self::assertSame(1, $jumps);
+		self::assertEqualsWithDelta($ground->y, $player->getPosition()->y, 0.05);
+
+		$this->waitTicks(60); //a new player is immune to damage for three seconds
+		$player->teleport($ground->add(0, 10, 0));
+		$this->waitTicks(1);
+		$player->fall();
+		self::assertEqualsWithDelta($ground->y, $player->getPosition()->y, 0.05);
+		self::assertLessThan($player->getMaxHealth(), $player->getHealth(), "fall damage");
+	}
+
+	public function testPlayerStepsOntoSlabs() : void{
+		$player = $this->join();
+		$start = $player->getPosition();
+		$slab = $start->floor()->add(2, 0, 0);
+		$player->getWorld()->setBlock($slab, VanillaBlocks::STONE_SLAB());
+		try{
+			self::assertTrue($player->walkTo(new Vector3($slab->x + 0.5, $start->y, $start->z)));
+			self::assertEqualsWithDelta($start->y + 0.5, $player->getPosition()->y, 0.01);
+		}finally{
+			$player->getWorld()->setBlock($slab, VanillaBlocks::AIR());
 		}
 	}
 
