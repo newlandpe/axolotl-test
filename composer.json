@@ -1,0 +1,21 @@
+{
+    "name": "newlandpe/pmmp-test",
+    "description": "PHPUnit integration tests for PocketMine-MP plugin PHARs",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "ext-phar": "*",
+        "ext-yaml": "*"
+    },
+    "require-dev": {
+        "pocketmine/pocketmine-mp": "^5.44",
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Newlandpe\\PmmpTest\\Cli\\": "src/Cli/",
+            "Newlandpe\\PmmpTest\\": "runner/src/Newlandpe/PmmpTest/"
+        }
+    },
+    "bin": ["bin/pmmp-test"]
+}
