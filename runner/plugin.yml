@@ -1,0 +1,4 @@
+name: PmmpTestRunner
+version: 0.1.0
+main: Newlandpe\PmmpTest\Runner
+api: 5.0.0
