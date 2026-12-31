@@ -1,0 +1,44 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adapter:
+    name: Adapter (${{ matrix.repository }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repository: pmmp/PocketMine-MP
+            version: '5.44.3'
+          - repository: axolotl-pm/PocketMine-MP
+            version: '5.53.0'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          ini-values: phar.readonly=0
+
+      - name: Build the fixture plugin
+        run: php tests/build-fixture.php
+
+      - name: Run adapter tests
+        uses: ./
+        with:
+          phar: build/Fixture.phar
+          config: tests/adapter.yml
+          server: ${{ matrix.repository }}@${{ github.event_name == 'schedule' && 'latest' || matrix.version }}
