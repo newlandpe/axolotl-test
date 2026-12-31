@@ -16,18 +16,36 @@ final class GreetingTest extends Newlandpe\PmmpTest\ServerTestCase {
 
 | Call | Behaviour |
 | --- | --- |
-| `join(?string $name = null)` | returns a spawned `TestPlayer` |
-| `waitTicks(int $ticks)` | gives control back to the server |
-| `waitUntil(callable $condition, int $timeout, string $what)` | polls every tick |
+| `join(?string $name, string $ip, string $locale)` | returns a spawned `TestPlayer` |
+| `expectJoinRefused(?string $name, string $ip, string $locale)` | returns the reason the player was turned away |
+| `waitTicks()`, `waitUntil()` | give control back to the server |
+| `expectLoggedError(string $part)` | allows, and requires, an error in the log |
 | `plugin()` | the plugin under test |
-| `command()`, `chat()`, `quit()` | player actions |
-| `expectMessage(string $part, int $timeout = 100)` | waits for a message after the previous match |
-| `expectForm(string $title)` | returns a form with `click()` and `submit()` |
-| `breakBlock()`, `interactBlock()`, `window()` | world interaction |
 
-Only wait from test code, never from listeners or tasks. `sleep()` stops the whole server. All tests share one server, so they must not depend on their order.
+On the player:
 
-Packets a plugin sends directly (scoreboards, boss bars) are not recorded.
+| Call | Behaviour |
+| --- | --- |
+| `command()`, `chat()`, `quit()` | input |
+| `expectMessage()`, `expectForm()` | chat messages and forms (`click()`, `submit()`) |
+| `expectTitle()`, `expectSubtitle()`, `expectActionBar()`, `expectPopup()`, `expectTip()`, `expectToast()`, `expectSound()` | screen and sound |
+| `bossBars()`, `expectBossBar()`, `scoreboard()`, `expectScoreboardLine()` | boss bars and the sidebar |
+| `disconnectReason()`, `expectDisconnect()` | kicks |
+| `packets()`, `expectPacket()` | anything else the server sent |
+| `breakBlock()`, `interactBlock()` | world interaction |
+| `window()`, `clickSlot()`, `closeWindow()` | menus |
+| `walkTo()`, `jumpInPlace()`, `fall()` | movement |
+
+Only wait from test code, never from listeners or tasks. `sleep()` stops the whole server.
+
+A test fails if anything logs an error, critical, alert or emergency while it runs.
+
+### Limits of the simulation
+
+- There is no client. Movement applies block collisions, gravity and stepping up, but no swimming, climbing or knockback.
+- The server ignores damage to a player for three seconds after joining.
+- Joining skips the network handshake, so duplicate-login handling is not exercised.
+- `clickSlot()` swaps a slot with the cursor. Shift-clicks and drags are not simulated, and menu libraries that wait for a client reply to open a window are untested.
 
 ## Configuration
 
@@ -36,7 +54,11 @@ Packets a plugin sends directly (scoreboards, boss bars) are not recorded.
 ```yaml
 server: axolotl-pm/PocketMine-MP@5.53.0
 tests: tests
-timeout: 120
+timeout: 120        # seconds per server run
+test_timeout: 60    # seconds per test
+plugins:            # other PHARs to load beside the one under test
+  - build/Economy.phar
+isolation: run      # "file" gives every *Test.php its own server, data and services
 services:
   database:
     command: ["${DATABASE_BIN}", start]
@@ -45,6 +67,14 @@ services:
       tests/fixtures/database.toml: database.toml
     ready_log: "listening"
     ready_timeout: 60
+```
+
+To check what survives a restart, list phases instead of `tests`. The server is restarted between them and keeps its data:
+
+```yaml
+phases:
+  - tests/before-restart
+  - tests/after-restart
 ```
 
 ## Running
