@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Newlandpe\PmmpTest\ServerTestCase;
+use pocketmine\block\VanillaBlocks;
+use pocketmine\item\VanillaItems;
 use pocketmine\network\mcpe\protocol\SetTitlePacket;
 
 final class AdapterTest extends ServerTestCase{
@@ -89,6 +91,29 @@ final class AdapterTest extends ServerTestCase{
 			self::assertStringContainsString("Fixture ban", $this->expectJoinRefused("Banned"));
 		}finally{
 			$bans->remove("Banned");
+		}
+	}
+
+	public function testWindowSlotsCanBeClicked() : void{
+		$player = $this->join();
+		$chest = $player->getPosition()->floor()->add(1, 0, 0);
+		$player->getWorld()->setBlock($chest, VanillaBlocks::CHEST());
+		try{
+			self::assertTrue($player->interactBlock($chest));
+			$window = $player->window();
+			self::assertNotNull($window);
+			$window->setItem(0, VanillaItems::DIAMOND());
+			$window->setItem(1, VanillaItems::DIAMOND()->setCustomName("Menu item"));
+
+			self::assertFalse($player->clickSlot(1), "a listener cancels this click");
+			self::assertTrue($player->clickSlot(0));
+			self::assertTrue($window->getItem(0)->isNull());
+			self::assertTrue($player->getCursorInventory()->getItem(0)->equals(VanillaItems::DIAMOND()));
+
+			$player->closeWindow();
+			self::assertNull($player->window());
+		}finally{
+			$player->getWorld()->setBlock($chest, VanillaBlocks::AIR());
 		}
 	}
 

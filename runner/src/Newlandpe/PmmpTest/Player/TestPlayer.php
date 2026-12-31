@@ -9,6 +9,9 @@ use Newlandpe\PmmpTest\ServerTestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use pocketmine\form\Form;
 use pocketmine\inventory\Inventory;
+use pocketmine\inventory\transaction\action\SlotChangeAction;
+use pocketmine\inventory\transaction\InventoryTransaction;
+use pocketmine\inventory\transaction\TransactionCancelledException;
 use pocketmine\lang\Translatable;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
@@ -169,6 +172,34 @@ class TestPlayer extends Player{
 
 	public function window() : ?Inventory{
 		return $this->getCurrentWindow();
+	}
+
+	/**
+	 * Left-clicks a slot of the open window: swaps it with the cursor.
+	 *
+	 * @return bool false if a listener cancelled the transaction
+	 */
+	public function clickSlot(int $slot) : bool{
+		$window = $this->getCurrentWindow() ?? throw new \LogicException("No window is open");
+		$cursor = $this->getCursorInventory();
+		$clicked = $window->getItem($slot);
+		$held = $cursor->getItem(0);
+		if($clicked->isNull() && $held->isNull()){
+			throw new \LogicException("Slot $slot and the cursor are both empty");
+		}
+		try{
+			(new InventoryTransaction($this, [
+				new SlotChangeAction($window, $slot, $clicked, $held),
+				new SlotChangeAction($cursor, 0, $held, $clicked)
+			]))->execute();
+		}catch(TransactionCancelledException){
+			return false;
+		}
+		return true;
+	}
+
+	public function closeWindow() : void{
+		$this->removeCurrentWindow();
 	}
 
 	/** Adds what the player did receive to the timeout failure. */

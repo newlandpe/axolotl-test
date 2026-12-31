@@ -7,6 +7,7 @@ namespace Fixture;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\event\EventPriority;
+use pocketmine\event\inventory\InventoryTransactionEvent;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\form\Form;
 use pocketmine\network\mcpe\protocol\BossEventPacket;
@@ -24,6 +25,14 @@ final class Main extends PluginBase{
 		$this->getServer()->getPluginManager()->registerEvent(PlayerPreLoginEvent::class, function(PlayerPreLoginEvent $event) : void{
 			if($event->getIp() === "203.0.113.66"){
 				$event->setKickFlag(PlayerPreLoginEvent::KICK_FLAG_PLUGIN, "Blocked address");
+			}
+		}, EventPriority::NORMAL, $this);
+
+		$this->getServer()->getPluginManager()->registerEvent(InventoryTransactionEvent::class, function(InventoryTransactionEvent $event) : void{
+			foreach($event->getTransaction()->getActions() as $action){
+				if($action->getSourceItem()->getCustomName() === "Menu item"){
+					$event->cancel();
+				}
 			}
 		}, EventPriority::NORMAL, $this);
 	}
