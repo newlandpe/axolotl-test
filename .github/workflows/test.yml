@@ -42,3 +42,11 @@ jobs:
           phar: build/Fixture.phar
           config: tests/adapter.yml
           server: ${{ matrix.repository }}@${{ github.event_name == 'schedule' && 'latest' || matrix.version }}
+
+      - name: Run CLI scenarios
+        env:
+          SERVER: ${{ matrix.repository }}@${{ github.event_name == 'schedule' && 'latest' || matrix.version }}
+        run: |
+          root="$RUNNER_TEMP/pmmp-test"
+          export PHPRC="$root/bin/php7/bin/php.ini"
+          "$root/bin/php7/bin/php" tests/cli.php "$SERVER" "$root/phpunit.phar"
