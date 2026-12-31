@@ -1,4 +1,4 @@
-# pmmp-test
+# pmmp-test [![Test](https://github.com/newlandpe/axolotl-test/actions/workflows/test.yml/badge.svg)](https://github.com/newlandpe/axolotl-test/actions/workflows/test.yml)
 
 PHPUnit integration tests that run inside a PocketMine-MP or Axolotl-PM server, against the same PHAR you release.
 
