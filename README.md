@@ -1,4 +1,4 @@
-# <img src=".github/logo.png" align="right" width="128" alt="axolotl-test logo">axolotl-test [![Test](https://github.com/newlandpe/axolotl-test/actions/workflows/test.yml/badge.svg)](https://github.com/newlandpe/axolotl-test/actions/workflows/test.yml)
+# <img src=".github/logo.png" align="right" width="128" alt="Axolotl Test logo">Axolotl Test [![Test](https://github.com/newlandpe/axolotl-test/actions/workflows/test.yml/badge.svg)](https://github.com/newlandpe/axolotl-test/actions/workflows/test.yml)
 
 PHPUnit integration tests that run inside a PocketMine-MP or Axolotl-PM server, against the same PHAR you release.
 
