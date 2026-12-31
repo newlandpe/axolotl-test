@@ -7,6 +7,7 @@ namespace Fixture;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\form\Form;
+use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 
@@ -19,6 +20,7 @@ final class Main extends PluginBase{
 			$sender->sendPopup("Popup text");
 			$sender->sendTip("Tip text");
 			$sender->sendToastNotification("Toast title", "Toast body");
+			$sender->getNetworkSession()->sendDataPacket(PlaySoundPacket::create("random.fixture", 0.0, 0.0, 0.0, 1.0, 1.0, null));
 		}elseif($command->getName() === "hello"){
 			$sender->sendMessage("Hello, " . $sender->getName());
 		}elseif($sender instanceof Player){

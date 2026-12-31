@@ -37,12 +37,18 @@ final class AdapterTest extends ServerTestCase{
 		$player->expectMessage("Greetings from the menu");
 	}
 
-	public function testSentPacketsAreRecorded() : void{
+	public function testScreenEffectsAreRecorded() : void{
 		$player = $this->join();
 		$player->command("effects");
 
-		$title = $player->expectPacket(SetTitlePacket::class, fn(SetTitlePacket $packet) => $packet->type === SetTitlePacket::TYPE_SET_TITLE);
-		self::assertSame("Big title", $title->text);
+		$player->expectTitle("Big title");
+		$player->expectSubtitle("Small title");
+		$player->expectActionBar("Action bar text");
+		$player->expectPopup("Popup text");
+		$player->expectTip("Tip text");
+		$player->expectToast("Toast body");
+		$player->expectSound("random.fixture");
+		self::assertNotEmpty($player->packets(SetTitlePacket::class));
 	}
 
 	public function testPlayerCanQuitAndReturn() : void{
