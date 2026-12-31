@@ -12,7 +12,9 @@ use pocketmine\inventory\Inventory;
 use pocketmine\lang\Translatable;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
+use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\ClientboundPacket;
+use pocketmine\network\mcpe\protocol\DisconnectPacket;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
@@ -31,7 +33,10 @@ class TestPlayer extends Player{
 	/** @var array<string, int> */
 	private array $packetCursors = [];
 
+	private ?NetworkSession $recordedSession = null;
+
 	public function bind(ServerTestCase $testCase) : void{
+		$this->recordedSession = $this->getNetworkSession();
 		$this->testCase = $testCase;
 	}
 
@@ -85,6 +90,24 @@ class TestPlayer extends Player{
 		return $match;
 	}
 
+	/** The text of the disconnection screen, or null while still connected. */
+	public function disconnectReason() : ?string{
+		foreach($this->packets(DisconnectPacket::class) as $packet){
+			return TextFormat::clean((string) $packet->message);
+		}
+		return null;
+	}
+
+	/** Waits until the server disconnects the player with a reason containing the given text. */
+	public function expectDisconnect(string $part, int $timeout = 100) : void{
+		$this->expectPacket(
+			DisconnectPacket::class,
+			fn(DisconnectPacket $packet) => str_contains(TextFormat::clean((string) $packet->message), $part),
+			$timeout,
+			"disconnection \"$part\""
+		);
+	}
+
 	/**
 	 * @template T of ClientboundPacket
 	 * @param class-string<T>|null $class
@@ -92,7 +115,7 @@ class TestPlayer extends Player{
 	 * @return ($class is null ? list<ClientboundPacket> : list<T>)
 	 */
 	public function packets(?string $class = null) : array{
-		$packets = Environment::$packets?->of($this->getNetworkSession()) ?? [];
+		$packets = Environment::$packets?->of($this->recordedSession ?? $this->getNetworkSession()) ?? [];
 		return $class === null ? $packets : array_values(array_filter($packets, fn(ClientboundPacket $packet) => $packet instanceof $class));
 	}
 

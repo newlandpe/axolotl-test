@@ -46,6 +46,8 @@ final class Main extends PluginBase{
 				$entry->type = ScorePacketEntry::TYPE_FAKE_PLAYER;
 				$session->sendDataPacket(SetScorePacket::create(SetScorePacket::TYPE_CHANGE, [$entry]));
 			}
+		}elseif($sender instanceof Player && $command->getName() === "leave"){
+			$sender->kick("Kicked by the fixture");
 		}elseif($command->getName() === "hello"){
 			$sender->sendMessage("Hello, " . $sender->getName());
 		}elseif($sender instanceof Player){

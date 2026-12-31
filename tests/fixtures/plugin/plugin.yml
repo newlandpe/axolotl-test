@@ -3,6 +3,9 @@ version: 1.0.0
 main: Fixture\Main
 api: 5.0.0
 commands:
+  leave:
+    description: Kicks the sender
+    permission: fixture.use
   hud:
     description: Shows a boss bar and a sidebar
     permission: fixture.use

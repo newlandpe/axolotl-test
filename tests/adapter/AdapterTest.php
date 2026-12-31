@@ -61,6 +61,16 @@ final class AdapterTest extends ServerTestCase{
 		self::assertSame(0.5, $player->bossBars()[0]["health"]);
 	}
 
+	public function testKickReasonIsAvailable() : void{
+		$player = $this->join();
+		self::assertNull($player->disconnectReason());
+		$player->command("leave");
+
+		$player->expectDisconnect("Kicked by the fixture");
+		self::assertFalse($player->isConnected());
+		self::assertSame("Kicked by the fixture", $player->disconnectReason());
+	}
+
 	public function testPlayerCanQuitAndReturn() : void{
 		$player = $this->join("Returner");
 		$player->quit();
