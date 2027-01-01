@@ -10,7 +10,7 @@
     },
     "require-dev": {
         "pocketmine/pocketmine-mp": "^5.44",
-        "phpunit/phpunit": "^9.6"
+        "phpunit/phpunit": "^13.5"
     },
     "autoload": {
         "psr-4": {
