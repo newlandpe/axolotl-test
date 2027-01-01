@@ -92,3 +92,7 @@ pmmp-test run --phar build/Plugin.phar --phpunit phpunit-9.6.phar [--server owne
   with:
     phar: build/Plugin.phar
 ```
+
+## License
+
+This project is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). See the [LICENSE](LICENSE) file for details.
